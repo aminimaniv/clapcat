@@ -1,0 +1,13 @@
+#!/bin/bash
+# Starts ClapCat in the background and returns right away.
+#   clapcat                    random cheer
+#   clapcat "Build passed!"    your own message
+#   clapcat --claps 12 --mute
+for APP in "$HOME/Applications/ClapCat.app" "/Applications/ClapCat.app" \
+           "$(cd "$(dirname "$(readlink "$0" || echo "$0")")" && pwd)/build/ClapCat.app"; do
+  if [ -d "$APP" ]; then
+    exec open -n "$APP" --args "$@"
+  fi
+done
+echo "ClapCat.app not found: run ./build.sh first" >&2
+exit 1

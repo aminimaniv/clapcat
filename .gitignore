@@ -1,0 +1,7 @@
+build/
+.DS_Store
+
+# The meme GIFs belong to their creators: ./fetch-memes.sh downloads them.
+# Their settings (memes/*.json) are ours and stay in the repo.
+memes/*
+!memes/*.json
