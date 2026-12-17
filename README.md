@@ -1,93 +1,93 @@
 # ClapCat 👏😼🐶
 
-> A meme cat or dog pops up at the bottom of your Mac's screen and gives you a sarcastic clap,
-> then freeze frame, dramatic zoom, deal-with-it shades. Bind it to a shortcut, or run it after your build.
-> macOS 14+, Swift, no dependencies.
+A meme cat or dog pops up at the bottom of your Mac's screen and gives you a sarcastic clap.
+Then: freeze frame, dramatic zoom, deal-with-it shades. Bind it to a keyboard shortcut, or run it after your build.
 
-هر بار که اجراش کنی، یا گربه‌ی سیاهِ میم clap cat (با همون نیش‌خند آدمیزادی) یا چی‌واوای ایستاده از پایین صفحه میاد بالا و برات دستِ تمسخرآمیز می‌زنه. اجراها یکی‌درمیون گربه و سگ هستن.
-آخرش تصویر فریز می‌شه، با یه «بووم» روی صورتش زوم می‌کنه و عینک پیکسلی «deal with it» دقیقاً روی چشم‌هاش می‌افته.
+Each run alternates between the black clap cat (with its uncanny human grin) and a standing chihuahua.
 
-- انیمیشن‌ها خود گیف‌های میم هستن و پس‌زمینه‌شون با Vision خود macOS خودکار حذف می‌شه (مثل «Lift subject» توی Photos). دورشون هم یه حاشیه‌ی سفید استیکری اضافه می‌شه.
-- محل چشم‌ها هم با Vision پیدا می‌شه، برای همین عینک درست روی چشم‌ها می‌شینه.
-- صدای دست، اکوی سالن خالی، بووم و صدای ۸-بیتی همه با کد ساخته می‌شن.
-- بالای صفحه یه کپشن میم با فونت Impact هست (مثلاً `WORKS ON MY MACHINE` یا `فقط ۴۷ بار بیلد گرفتی`) و پایینش زیرنویس `[sarcastic clapping]`.
-- پنجره‌اش شفافه و کلیک ازش رد می‌شه.
+- **Real memes, cut out.** The animations are the meme GIFs themselves. macOS's Vision framework removes the background automatically (the same thing as "Lift subject" in Photos) and a white sticker border is added around the animal.
+- **Shades on the eyes.** Vision also finds the animal's eyes, so the pixel sunglasses land right on them.
+- **Generated sound.** The claps, the empty-hall echo, the boom and the 8-bit sting are all synthesised in code and synced to the clip.
+- **Meme caption and subtitles.** An Impact caption with a random developer roast on top (`WORKS ON MY MACHINE`, `0 ERRORS. 847 WARNINGS. SHIP IT.`), streaming-style subtitles at the bottom (`[sarcastic clapping]`).
+- **Out of your way.** The window is transparent, clicks go straight through it, and it closes itself after about 6 seconds.
 
-نیاز به macOS 14 یا جدیدتر داره.
+Requires macOS 14 or later. Swift, no dependencies.
 
-## ساختن و نصب
+## Build and install
 
 ```bash
-./fetch-memes.sh                     # گیف‌ها رو از Giphy دانلود می‌کنه (توی ریپو نیستن)
+./fetch-memes.sh                     # downloads the GIFs from Giphy (they are not in the repo)
 ./build.sh
 cp -R build/ClapCat.app ~/Applications/
 ```
 
-برای `build.sh` فقط Xcode Command Line Tools لازمه (`xcode-select --install`).
+`build.sh` only needs the Xcode Command Line Tools (`xcode-select --install`).
 
-دفعه‌ی اول، حذف پس‌زمینه‌ی گیف‌ها چند ثانیه طول می‌کشه. بعد از اون نتیجه کش می‌شه (`~/Library/Caches/ClapCat`).
+The first build takes a few seconds to cut the GIFs out of their backgrounds. The result is cached in `~/Library/Caches/ClapCat`.
 
-## اجرا
+## Run
 
 ```bash
-./clapcat                         # یکی‌درمیون گربه و سگ، با یه متلک تصادفی
-./clapcat "works on my machine"   # کپشن دلخواه
-./clapcat --cat                   # فقط گربه
-./clapcat --dog                   # فقط سگ
-./clapcat --loops 6               # دست زدن طولانی‌تر
+./clapcat                         # alternates cat and dog, with a random roast
+./clapcat "works on my machine"   # your own caption
+./clapcat --cat                   # cat only
+./clapcat --dog                   # dog only
+./clapcat --loops 6               # clap for longer
 ./clapcat --mute --no-text --no-shades
 ```
 
-## میان‌بُر کیبورد (با اپ Shortcuts)
+`./clapcat --help` lists every option.
 
-1. اپ **Shortcuts** رو باز کن و یه میان‌بُر جدید بساز (⌘N).
-2. اکشن **Run Shell Script** رو اضافه کن و این رو توش بنویس:
+## Keyboard shortcut (with the Shortcuts app)
+
+1. Open **Shortcuts** and create a new shortcut (⌘N).
+2. Add a **Run Shell Script** action containing:
    ```bash
    open -na ClapCat
    ```
-   برای کپشن دلخواه: `open -na ClapCat --args "LGTM (didn't read it)"`
-3. از پنل کناری (ⓘ) گزینه‌ی **Add Keyboard Shortcut** رو بزن و یه کلید ترکیبی بده، مثلاً ⌃⌥⌘C.
+   For your own caption: `open -na ClapCat --args "LGTM (didn't read it)"`
+3. In the details panel (ⓘ), click **Add Keyboard Shortcut** and press a key combination, for example ⌃⌥⌘C.
 
-اگه Run Shell Script اجرا نشد، توی Shortcuts › Settings › Advanced گزینه‌ی **Allow Running Scripts** رو روشن کن.
-اگه دو تا میان‌بُر جدا برای گربه و سگ می‌خوای، از `--args --cat` و `--args --dog` استفاده کن.
+If Run Shell Script doesn't run, turn on **Allow Running Scripts** in Shortcuts › Settings › Advanced.
+For separate shortcuts for the cat and the dog, use `--args --cat` and `--args --dog`.
 
-## اضافه کردن میم‌های خودت
+## Add your own memes
 
-فایل GIF، WebP، MP4 یا MOV رو بنداز توی این پوشه:
+Drop a GIF, WebP, MP4 or MOV file in:
 
 ```
 ~/Library/Application Support/ClapCat/memes/
 ```
 
-اسمش رو با `cat-` یا `dog-` شروع کن (مثلاً `dog-3.gif`) تا توی چرخه‌ی یکی‌درمیون حساب بشه. هر اسم دیگه‌ای هم یه «حیوون» جدید حساب می‌شه.
+Start its name with `cat-` or `dog-` (for example `dog-3.gif`) so it joins the cat/dog rotation. Any other prefix counts as a new kind of animal.
 
-لحظه‌ی دست زدن خودکار تشخیص داده می‌شه. اگه دقیق نبود، کنار فایل یه JSON هم‌اسم بذار:
+The clapping moments are detected automatically. If they're off, put a JSON file with the same name next to it:
 
 ```json
 { "from": 1, "to": 12, "clapFrames": [5], "freeze": 2 }
 ```
 
-- `from` و `to`: کدوم فریم‌ها تکرار بشن (پیش‌فرض: کل گیف).
-- `clapFrames`: فریم‌هایی که دست‌ها به هم می‌خورن (همون‌جا صدای دست پخش می‌شه).
-- `freeze`: فریمی که آخرش روش فریز می‌کنه و عینک می‌افته.
-- `loops`: چند بار تکرار بشه.
+- `from`, `to`: which frames to loop (default: the whole clip).
+- `clapFrames`: frames where the paws meet; the clap sound plays there.
+- `freeze`: the frame it freezes on at the end, where the shades drop.
+- `loops`: how many times to play it.
 
-## بعد از بیلد (یا بعد از بیلدِ همکارت 😏)
+## After a build (or after your coworker's build 😏)
 
 ```bash
 npm run build && clapcat "wow. it compiled."
 ```
 
-برای اینکه `clapcat` همه‌جا کار کنه:
+To use `clapcat` from anywhere:
 
 ```bash
 ln -s "$PWD/clapcat" /usr/local/bin/clapcat
 ```
 
-## منبع گیف‌ها
+## Where the GIFs come from
 
-گیف‌ها مال سازنده‌هاشون روی Giphy هستن (exSHOHRUH، MRPERAK، hakimdoski10). برای همین توی ریپو نیستن و `fetch-memes.sh` اون‌ها رو مستقیم از Giphy دانلود می‌کنه. فقط تنظیماتشون (`memes/*.json`) توی ریپو هست.
+The GIFs belong to their creators on Giphy (exSHOHRUH, MRPERAK, hakimdoski10). That's why they aren't in the repo: `fetch-memes.sh` downloads them straight from Giphy. Only their settings (`memes/*.json`) are in the repo.
 
-## لایسنس
+## License
 
-کد تحت لایسنس [MIT](LICENSE) منتشر شده. این لایسنس شامل گیف‌ها نمی‌شه، چون مال سازنده‌هاشون هستن.
+The code is released under the [MIT License](LICENSE). It does not cover the GIFs, which belong to their creators.
