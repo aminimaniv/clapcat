@@ -27,13 +27,13 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "clap
 
 
 def load_frames(path):
-    """[(RGB image, delay in seconds)]"""
+    """[(RGB image, delay in seconds, alpha channel or None)]"""
     if path.suffix.lower() in VIDEOS:
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(["ffmpeg", "-v", "error", "-t", "8", "-i", str(path), "-vf",
-                            "fps=15,scale=640:640:force_original_aspect_ratio=decrease",
+                            "fps=15,scale='min(640,iw)':'min(640,ih)':force_original_aspect_ratio=decrease",
                             f"{tmp}/%04d.png"], check=True, stdin=subprocess.DEVNULL)
-            return [(Image.open(f).convert("RGB"), 1 / 15) for f in sorted(Path(tmp).glob("*.png"))]
+            return [(Image.open(f).convert("RGB"), 1 / 15, None) for f in sorted(Path(tmp).glob("*.png"))]
     out = []
     with Image.open(path) as im:
         for frame in ImageSequence.Iterator(im):
@@ -41,7 +41,9 @@ def load_frames(path):
             rgba = frame.convert("RGBA")
             flat = Image.new("RGBA", rgba.size, "white")
             flat.alpha_composite(rgba)
-            out.append((flat.convert("RGB"), 0.1 if delay < 0.02 else delay))
+            alpha = rgba.getchannel("A")
+            out.append((flat.convert("RGB"), 0.1 if delay < 0.02 else delay,
+                        alpha if alpha.getextrema()[0] < 128 else None))
     return out
 
 
@@ -152,7 +154,9 @@ def process(path, cfg, out, log):
     images = [raw[i][0] for i in used]
     log(f"preparing {path.name}: {len(used)} frames")
 
-    masks = cut(images, cfg, log)
+    alphas = [raw[i][2] for i in used]
+    # Transparent all along: somebody already cut it out.
+    masks = alphas if all(alphas) else cut(images, cfg, log)
     arrays = [np.asarray(m) for m in masks]
     union = np.maximum.reduce(arrays) > 60
     W, H = images[0].size

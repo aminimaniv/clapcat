@@ -93,6 +93,8 @@ ln -s "$PWD/clapcat" /usr/local/bin/clapcat
 ```bash
 ./linux/install.sh      # no root; downloads about 700 MB, then takes ~15 min to cut out the memes, once (needs ~6 GB of free memory)
 clapcat --cat
+clapcat --pitbull              # Linux only; says "نه بنازم"
+clapcat --pitbull "your text"
 ```
 
 The options are the same as on the Mac, except that the subtitles at the bottom are off unless you add `--subtitles`. Your own memes go in `~/.local/share/clapcat/memes/`. There is no eye detector, so the shades land where the JSON says, in pixels of the original GIF (left eye, then right, on the freeze frame); without it, the position is a guess:
@@ -113,16 +115,19 @@ clapcat --dog --set-sound afarin      # make it the usual one on your machine
 
 `install.sh` downloads that sound; it is not in the repo. Your own go in `~/.local/share/clapcat/sounds/dog/` or `cat/`. To line one up with the paws, put a JSON file with the same name next to it, giving the time of its first clap in seconds: `{ "clap": 0.41 }`.
 
+Every kind of animal gets an option: `pitbull-1.webp` adds `--pitbull`. A `"caption"` in a meme's JSON is its text when you don't give one. A GIF, WebP or PNG that already has a transparent background is used as it is, without cutting it out.
+
 Shortcuts for i3:
 
 ```
 bindsym Mod4+Mod1+c exec --no-startup-id ~/.local/bin/clapcat --cat
 bindsym Mod4+Mod1+d exec --no-startup-id ~/.local/bin/clapcat --dog
+bindsym Mod4+Mod1+p exec --no-startup-id ~/.local/bin/clapcat --pitbull
 ```
 
 ## Where the GIFs come from
 
-The GIFs belong to their creators on Giphy (exSHOHRUH, MRPERAK, hakimdoski10). That's why they aren't in the repo: `fetch-memes.sh` downloads them straight from Giphy. Only their settings (`memes/*.json`) are in the repo.
+The GIFs belong to their creators on Giphy (exSHOHRUH, MRPERAK, hakimdoski10). That's why they aren't in the repo: `fetch-memes.sh` downloads them straight from Giphy. Only their settings (`memes/*.json`) are in the repo. The exception is the pit bull in `linux/memes/`, which has no download link; it belongs to its creator too.
 
 ## License
 

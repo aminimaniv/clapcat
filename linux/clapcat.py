@@ -43,7 +43,7 @@ SHADES = [
     "...######......######...",
 ]
 SOUNDS = prep.DATA / "sounds"
-MEME_DIRS = [prep.HERE.parent / "memes", prep.DATA / "memes"]
+MEME_DIRS = [prep.HERE.parent / "memes", prep.HERE / "memes", prep.DATA / "memes"]
 
 
 # --- Helpers
@@ -222,6 +222,7 @@ class Scene:
 
         self.scratch = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
         self.caption = self.layout_caption(message.upper())
+        self.caption_y = self.place_caption()
 
     def text(self, c, s, font, px):
         layout = self.PangoCairo.create_layout(c)
@@ -230,6 +231,17 @@ class Scene:
         layout.set_font_description(desc)
         layout.set_text(s, -1)
         return layout
+
+    def place_caption(self):
+        """Near the top, or for a short animal just above its head, clear of the final zoom."""
+        lines, px = self.caption
+        height = self.h * self.scale
+        if not lines or height > MAX_H * 0.9:
+            return 14
+        face = sum(y for _, y in self.show.eyes) / 2 if self.show.eyes else self.h * 0.25
+        head = H - height - 4 - 0.2 * face * self.scale
+        text = sum(min(self.text(self.scratch, l, self.CAPTION_FONT, px).get_pixel_size()[1], px * 1.3) for l in lines)
+        return max(14, head - text - 10)
 
     def layout_caption(self, s):
         """(lines, size): one line if it fits, otherwise split over two."""
@@ -316,7 +328,7 @@ class Scene:
         c.push_group()
         c.set_line_join(self.cairo.LINE_JOIN_ROUND)
         c.set_line_width(6)
-        y = 14
+        y = self.caption_y
         for line in lines:
             layout = self.text(c, line, self.CAPTION_FONT, px)
             tw, th = layout.get_pixel_size()
@@ -442,7 +454,7 @@ def main():
     ap = argparse.ArgumentParser(
         prog="clapcat", description="a meme cat or dog pops up and claps for you, sarcastically 👏",
         epilog=f"Add your own: drop GIF / WebP / MP4 files named cat-… or dog-… in {MEME_DIRS[-1]}")
-    ap.add_argument("message", nargs="*", help="meme caption (default: a random developer roast)")
+    ap.add_argument("message", nargs="*", help="meme caption (default: the meme's own, or a random developer roast)")
     ap.add_argument("--cat", dest="meme", action="store_const", const="cat", help="cat only")
     ap.add_argument("--dog", dest="meme", action="store_const", const="dog", help="dog only")
     ap.add_argument("--meme", metavar="NAME", help="a specific meme, by file name")
@@ -458,6 +470,10 @@ def main():
     ap.add_argument("--prepare", action="store_true", help="cut out every meme now")
     ap.add_argument("--snapshot", metavar="BASE", help=argparse.SUPPRESS)
     ap.add_argument("--at", default="0.2,1.0,3.3,3.6,4.4", help=argparse.SUPPRESS)
+    # Your own animals get an option too: pitbull-1.webp adds --pitbull.
+    for name in sorted({kind(m) for m in all_memes()} - {"cat", "dog"}):
+        if name.isidentifier() and f"--{name}" not in ap._option_string_actions:
+            ap.add_argument(f"--{name}", dest="meme", action="store_const", const=name, help=f"{name} only")
     args = ap.parse_args()
 
     animal = (args.meme or "dog").lower().split("-")[0]
@@ -501,7 +517,7 @@ def main():
         return
     loops = args.loops and min(20, max(1, args.loops))
     show = Show(folder, cfg, loops, not args.no_shades)
-    message = "" if args.no_text else " ".join(args.message) or random.choice(ROASTS)
+    message = "" if args.no_text else " ".join(args.message) or cfg.get("caption") or random.choice(ROASTS)
 
     if args.snapshot:
         import cairo
