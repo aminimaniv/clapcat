@@ -103,6 +103,16 @@ The options are the same as on the Mac, except that the subtitles at the bottom 
 
 If part of the background gets cut out along with the animal, add `"crop": [left, top, right, bottom]` around the animal, `"erase": [left, top, right, bottom]` over the part to hide, or `"model": "birefnet"` for a better but slower cut-out.
 
+The dog and the cat can play another sound instead of the generated claps, which stay the default:
+
+```bash
+clapcat --dog --sound afarin          # a Persian meme with its last word bleeped (or afarin-silence)
+clapcat --dog --list-sounds
+clapcat --dog --set-sound afarin      # make it the usual one on your machine
+```
+
+`install.sh` downloads that sound; it is not in the repo. Your own go in `~/.local/share/clapcat/sounds/dog/` or `cat/`. To line one up with the paws, put a JSON file with the same name next to it, giving the time of its first clap in seconds: `{ "clap": 0.41 }`.
+
 Shortcuts for i3:
 
 ```

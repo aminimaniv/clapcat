@@ -42,6 +42,7 @@ SHADES = [
     "..#WW#####....#WW#####..",
     "...######......######...",
 ]
+SOUNDS = prep.DATA / "sounds"
 MEME_DIRS = [prep.HERE.parent / "memes", prep.DATA / "memes"]
 
 
@@ -447,6 +448,9 @@ def main():
     ap.add_argument("--meme", metavar="NAME", help="a specific meme, by file name")
     ap.add_argument("--loops", type=int, metavar="N", help="how many times to play the clip")
     ap.add_argument("-m", "--mute", action="store_true", help="no sound")
+    ap.add_argument("--sound", metavar="NAME", help="play this sound this time (see --list-sounds)")
+    ap.add_argument("--set-sound", metavar="NAME", help="make this the animal's usual sound")
+    ap.add_argument("--list-sounds", action="store_true", help=f"list the sounds in {SOUNDS}/<animal>")
     ap.add_argument("--no-text", action="store_true", help="no caption")
     ap.add_argument("--subtitles", action="store_true", help="show [sarcastic clapping] and so on at the bottom")
     ap.add_argument("--no-shades", action="store_true", help="skip the deal-with-it ending")
@@ -455,6 +459,23 @@ def main():
     ap.add_argument("--snapshot", metavar="BASE", help=argparse.SUPPRESS)
     ap.add_argument("--at", default="0.2,1.0,3.3,3.6,4.4", help=argparse.SUPPRESS)
     args = ap.parse_args()
+
+    animal = (args.meme or "dog").lower().split("-")[0]
+    if args.list_sounds or args.sound or args.set_sound:
+        import sound
+        names = [*sound.choices(SOUNDS, animal), sound.RANDOM]
+        if args.list_sounds:
+            usual = sound.selected(SOUNDS, animal)
+            print(*(n + (" (usual)" if n == usual else "") for n in names), sep="\n")
+            return
+        for name in filter(None, (args.sound, args.set_sound)):
+            if name not in names:
+                sys.exit(f"clapcat: no {animal} sound called {name!r}; there is: {', '.join(names)}")
+        if args.set_sound:
+            sound.select(SOUNDS, animal, args.set_sound)
+            print(f"clapcat: the {animal} now uses {args.set_sound}")
+            return
+        args.meme = args.meme or animal
 
     if args.list:
         print(*all_memes(), sep="\n")
@@ -493,7 +514,7 @@ def main():
             c.paint()
             scene.draw(c, t)
             surface.write_to_png(f"{args.snapshot}-{meme.stem}-{t:.2f}.png")
-        sound.write_wav(f"{args.snapshot}-{meme.stem}.wav", show)
+        sound.write_wav(f"{args.snapshot}-{meme.stem}.wav", show, sound.find_custom(SOUNDS, kind(meme), args.sound))
         print(meme.stem, "claps at", [round(x, 2) for x in show.claps],
               "freeze at", round(show.freeze_at, 2), "total", round(show.total, 2))
         return
@@ -507,7 +528,7 @@ def main():
         if not args.mute:
             import sound
             wav = Path(tmp) / "show.wav"
-            sound.write_wav(wav, show)
+            sound.write_wav(wav, show, sound.find_custom(SOUNDS, kind(meme), args.sound))
         play(show, Scene(show, message, args.subtitles), wav)
 
 

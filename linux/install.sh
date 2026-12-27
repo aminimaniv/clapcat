@@ -15,6 +15,7 @@ python3 -c 'import gi, cairo, PIL; gi.require_version("Gtk", "3.0")' ||
 
 mkdir -p "$DATA/memes" "$FONTS" "$HOME/.local/bin"
 "$HERE/../fetch-memes.sh"
+"$HERE/fetch-sounds.sh" || echo "  skipped the extra dog sound; the normal claps still work" >&2
 
 echo "→ python packages"
 [ -x "$DATA/venv/bin/python" ] || python3 -m venv --system-site-packages "$DATA/venv"

@@ -1,8 +1,10 @@
 """The synthesised soundtrack: claps in an empty hall, a boom, an 8-bit sting.
 Linux counterpart of ClapAudio in Sources/ClapCat.swift."""
 
+import json
 import math
 import random
+import subprocess
 import wave
 
 import numpy as np
@@ -86,8 +88,74 @@ def chiptune():
     return np.concatenate(parts)
 
 
-def write_wav(path, show):
-    dry = np.zeros(int((show.total + 0.8) * SR))
+CLAPS, RANDOM = "claps", "random"
+
+
+def choices(folder, kind):
+    """{name: file} for an animal: what is in sounds/dog/ and so on. None is the generated claps."""
+    here = folder / kind
+    files = sorted(here.iterdir()) if here.is_dir() else []
+    return {CLAPS: None, **{f.stem: f for f in files if f.suffix.lower() in (".wav", ".mp3", ".ogg", ".m4a")}}
+
+
+def selected(folder, kind):
+    try:
+        return json.loads((folder / "selected.json").read_text()).get(kind, CLAPS)
+    except (OSError, ValueError):
+        return CLAPS
+
+
+def select(folder, kind, name):
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        state = json.loads((folder / "selected.json").read_text())
+    except (OSError, ValueError):
+        state = {}
+    state[kind] = name
+    (folder / "selected.json").write_text(json.dumps(state, ensure_ascii=False))
+
+
+def find_custom(folder, kind, name=None):
+    """The file to play for this animal, or None for the generated claps."""
+    options = choices(folder, kind)
+    name = name or selected(folder, kind)
+    return random.choice(list(options.values())) if name == RANDOM else options.get(name)
+
+
+def custom_tracks(path, show, n):
+    """The custom sound, started so that its first clap falls on the animal's first clap.
+    The moment of that clap, in seconds, comes from {"clap": …} in a JSON file next to it."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                         check=True, stdin=subprocess.DEVNULL, capture_output=True).stdout
+    audio = np.frombuffer(raw, "<f4").reshape(-1, 2).astype(float)
+    audio *= 0.9 / max(1e-4, np.abs(audio).max())
+    try:
+        clap_at = json.loads(path.with_suffix(".json").read_text())["clap"]
+    except (OSError, KeyError):
+        clap_at = None
+    offset = max(0.0, show.claps[0] - clap_at) if clap_at is not None and show.claps else 0.0
+    tracks = [np.zeros(max(n, int(offset * SR) + len(audio))) for _ in range(2)]
+    for track, channel in zip(tracks, audio.T):
+        add(track, offset, channel)
+        if show.shades:
+            add(track, show.shades_at + 0.16, chiptune() * 2.5)
+    return tracks
+
+
+def write_wav(path, show, custom=None):
+    n = int((show.total + 0.8) * SR)
+    left, right = custom_tracks(custom, show, n) if custom else generated_tracks(show, n)
+    pcm = np.stack([left, right], axis=1)
+    pcm *= 0.92 / max(1e-4, np.abs(pcm).max())
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((pcm * 32767).astype("<i2").tobytes())
+
+
+def generated_tracks(show, n):
+    dry = np.zeros(n)
     for i, t in enumerate(show.claps):
         add(dry, t, clap(i + 1))
     left = dry + 0.45 * reverb(dry, 0)
@@ -96,10 +164,4 @@ def write_wav(path, show):
         add(track, show.freeze_at, boom())
         if show.shades:
             add(track, show.shades_at + 0.16, chiptune())
-    pcm = np.stack([left, right], axis=1)
-    pcm *= 0.92 / max(1e-4, np.abs(pcm).max())
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(2)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((pcm * 32767).astype("<i2").tobytes())
+    return left, right
