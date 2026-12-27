@@ -5,3 +5,4 @@ build/
 # Their settings (memes/*.json) are ours and stay in the repo.
 memes/*
 !memes/*.json
+__pycache__/

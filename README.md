@@ -13,6 +13,8 @@ Each run alternates between the black clap cat (with its uncanny human grin) and
 
 Requires macOS 14 or later. Swift, no dependencies.
 
+On Linux? See [Linux](#linux).
+
 ## Build and install
 
 ```bash
@@ -82,6 +84,30 @@ To use `clapcat` from anywhere:
 
 ```bash
 ln -s "$PWD/clapcat" /usr/local/bin/clapcat
+```
+
+## Linux
+
+`linux/` is a port for X11 desktops (made on Fedora with i3), using GTK 3, cairo and PipeWire. It needs a compositor such as picom for the transparency, plus `node`, `npm` and `ffmpeg`.
+
+```bash
+./linux/install.sh      # no root; downloads about 700 MB, then takes ~15 min to cut out the memes, once (needs ~6 GB of free memory)
+clapcat --cat
+```
+
+The options are the same as on the Mac, except that the subtitles at the bottom are off unless you add `--subtitles`. Your own memes go in `~/.local/share/clapcat/memes/`. There is no eye detector, so the shades land where the JSON says, in pixels of the original GIF (left eye, then right, on the freeze frame); without it, the position is a guess:
+
+```json
+{ "freeze": 2, "eyes": [[270, 105], [325, 95]] }
+```
+
+If part of the background gets cut out along with the animal, add `"crop": [left, top, right, bottom]` around the animal, `"erase": [left, top, right, bottom]` over the part to hide, or `"model": "birefnet"` for a better but slower cut-out.
+
+Shortcuts for i3:
+
+```
+bindsym Mod4+Mod1+c exec --no-startup-id ~/.local/bin/clapcat --cat
+bindsym Mod4+Mod1+d exec --no-startup-id ~/.local/bin/clapcat --dog
 ```
 
 ## Where the GIFs come from

@@ -1,1 +1,1 @@
-{ "clapFrames": [16, 28] }
+{ "clapFrames": [16, 28], "eyes": [[248, 85], [300, 74]], "crop": [90, 0, 480, 480], "erase": [0, 335, 200, 480], "model": "birefnet" }
